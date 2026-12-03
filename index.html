@@ -142,6 +142,8 @@ const ctx = canvas.getContext("2d");
 
 let W, H, cx, cy, radius;
 let rotation = 0;
+let visibleMessages = 0;
+let lastReveal = 0;
 let current = 0;
 let lastChange = 0;
 let stars = [];
@@ -225,7 +227,9 @@ function drawCircularMessages() {
   ctx.translate(cx, cy);
   ctx.rotate(rotation);
 
-  messages.forEach((msg, i) => {
+  for (let i = 0; i < visibleMessages; i++) {
+    const msg = messages[i];
+
     const angle =
       (i / messages.length) * Math.PI * 2 - Math.PI / 2;
 
@@ -243,7 +247,7 @@ function drawCircularMessages() {
 
     ctx.fillText(msg, 0, 0);
     ctx.restore();
-  });
+  }
 
   ctx.restore();
 }
