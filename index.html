@@ -335,7 +335,25 @@ function animate(time) {
 
   rotation += 0.00013;
 
-  if (time - lastChange > 3000) {
+  // Reveal messages one by one
+  if (
+    visibleMessages < messages.length &&
+    time - lastReveal >= 180
+  ) {
+    visibleMessages++;
+    lastReveal = time;
+
+    // Start center message animation after full circle
+    if (visibleMessages === messages.length) {
+      lastChange = time;
+    }
+  }
+
+  // Change center message after circle is complete
+  if (
+    visibleMessages === messages.length &&
+    time - lastChange > 3000
+  ) {
     current = (current + 1) % messages.length;
     lastChange = time;
   }
@@ -346,11 +364,6 @@ function animate(time) {
 
   requestAnimationFrame(animate);
 }
-
-window.addEventListener("resize", resize);
-
-resize();
-requestAnimationFrame(animate);
 </script>
 </body>
 </html>
