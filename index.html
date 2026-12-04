@@ -147,7 +147,6 @@ let rotation = 0;
 let visibleMessages = 0;
 let lastReveal = 0;
 let current = 0;
-let lastChange = 0;
 let stars = [];
 
 function resize() {
@@ -282,60 +281,66 @@ function drawCenter(time) {
   ctx.stroke();
 
   // Center message
-  const pulse = 0.96 + Math.sin(time * 0.002) * 0.025;
+  if (visibleMessages > 0) {
+    const pulse = 0.96 + Math.sin(time * 0.002) * 0.025;
 
-  ctx.save();
-  ctx.scale(pulse, pulse);
+    ctx.save();
+    ctx.scale(pulse, pulse);
 
-  ctx.fillStyle = "#f2ddec";
-  ctx.shadowColor = "#c18bbf";
-  ctx.shadowBlur = 16;
+    ctx.fillStyle = "#f2ddec";
+    ctx.shadowColor = "#c18bbf";
+    ctx.shadowBlur = 16;
 
-  const fontSize = Math.max(15, Math.min(23, W * 0.052));
-  ctx.font = `italic ${fontSize}px Georgia`;
+    const fontSize = Math.max(15, Math.min(23, W * 0.052));
+    ctx.font = `italic ${fontSize}px Georgia`;
 
-  const message = messages[current];
-  const maxWidth = radius * 1.18;
-  const words = message.split(" ");
-  const lines = [];
-  let line = "";
+    const message = messages[current];
+    const maxWidth = radius * 1.18;
+    const words = message.split(" ");
+    const lines = [];
+    let line = "";
 
-  words.forEach(word => {
-    const test = line ? line + " " + word : word;
+    words.forEach(word => {
+      const test = line ? line + " " + word : word;
 
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  });
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    });
 
-  if (line) lines.push(line);
+    if (line) lines.push(line);
 
-  const lineHeight = fontSize * 1.35;
-  const startY = -((lines.length - 1) * lineHeight) / 2;
+    const lineHeight = fontSize * 1.35;
+    const startY = -((lines.length - 1) * lineHeight) / 2;
 
-  lines.forEach((l, i) => {
-    ctx.fillText(l, 0, startY + i * lineHeight);
-  });
+    lines.forEach((l, i) => {
+      ctx.fillText(l, 0, startY + i * lineHeight);
+    });
+
+    ctx.restore();
+
+    // Message number
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#d3ae76";
+    ctx.font = "12px Arial";
+
+    ctx.fillText(
+      "N° " + String(current + 1).padStart(3, "0"),
+      0,
+      radius * 0.29
+    );
+
+    // Personal touch
+    ctx.fillStyle = "#d9b9d8";
+    ctx.font = "italic 13px Georgia";
+    ctx.fillText("For Simran", 0, radius * 0.40);
+  }
 
   ctx.restore();
-
-  // Message number
-ctx.shadowBlur = 0;
-ctx.fillStyle = "#d3ae76";
-ctx.font = "12px Arial";
-ctx.fillText(
-  "N° " + String(current + 1).padStart(3, "0"),
-  0,
-  radius * 0.29
-);
-
-// Personal touch
-ctx.fillStyle = "#d9b9d8";
-ctx.font = "italic 13px Georgia";
-ctx.fillText("For Simran", 0, radius * 0.40);
+}
 
 function animate(time) {
   background();
@@ -349,7 +354,7 @@ function animate(time) {
   ) {
     visibleMessages++;
 
-    // Center message changes at exactly the same time
+    // Center message and number update together
     current = visibleMessages - 1;
 
     lastReveal = time;
@@ -362,7 +367,14 @@ function animate(time) {
   requestAnimationFrame(animate);
 }
 
+// Start animation
+resize();
+requestAnimationFrame(animate);
+
+window.addEventListener("resize", resize);
+
 </script>
 </body>
 </html>
+
 
