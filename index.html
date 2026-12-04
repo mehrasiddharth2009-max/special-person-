@@ -323,26 +323,21 @@ function drawCenter(time) {
   ctx.restore();
 
   // Message number
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "#d3ae76";
-  ctx.font = "11px Arial";
+ctx.shadowBlur = 0;
+ctx.fillStyle = "#d3ae76";
+ctx.font = "12px Arial";
+ctx.fillText(
+  "N° " + String(current + 1).padStart(3, "0"),
+  0,
+  radius * 0.29
+);
 
-  ctx.fillText(
-    "N° " + String(current + 1).padStart(3, "0"),
-    0,
-    radius * 0.17
-  );
-
-  // Personal touch
-  ctx.fillStyle = "#d9b9d8";
-  ctx.font = "italic 13px Georgia";
-  ctx.fillText("For Simran", 0, radius * 0.29);
-
-  ctx.restore();
-}
+// Personal touch
+ctx.fillStyle = "#d9b9d8";
+ctx.font = "italic 13px Georgia";
+ctx.fillText("For Simran", 0, radius * 0.40);
 
 function animate(time) {
-  document.title = "ANIMATION RUNNING";
   background();
 
   rotation += 0.00013;
@@ -353,20 +348,11 @@ function animate(time) {
     time - lastReveal >= 180
   ) {
     visibleMessages++;
+
+    // Center message changes at exactly the same time
+    current = visibleMessages - 1;
+
     lastReveal = time;
-
-    if (visibleMessages === messages.length) {
-      lastChange = time;
-    }
-  }
-
-  // Change center message after all messages appear
-  if (
-    visibleMessages === messages.length &&
-    time - lastChange >= 3000
-  ) {
-    current = (current + 1) % messages.length;
-    lastChange = time;
   }
 
   drawRings(time);
@@ -375,12 +361,6 @@ function animate(time) {
 
   requestAnimationFrame(animate);
 }
-
-// IMPORTANT: Start the website
-resize();
-requestAnimationFrame(animate);
-
-window.addEventListener("resize", resize);
 
 </script>
 </body>
